@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:vault_backend_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: always
+
+app:
+  aws:
+    region: us-east-1
+    s3-bucket: test-vault-bucket
+    bedrock-model-id: anthropic.claude-3-haiku-20240307-v1:0
