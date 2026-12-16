@@ -1,0 +1,9 @@
+aws_region       = "us-east-1"
+project_name     = "bedrock-document-vault"
+environment      = "dev"
+s3_bucket_name   = "bedrock-document-vault-dev-123456"
+bedrock_model_id = "anthropic.claude-3-haiku-20240307-v1:0"
+db_name          = "document_vault"
+db_username      = "vault_user"
+db_password      = "replace-with-strong-password"
+use_localstack   = true
