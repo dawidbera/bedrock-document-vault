@@ -21,7 +21,7 @@ test-backend:
 	mvn -B -f backend/pom.xml test
 
 test-frontend:
-	npm --prefix frontend test -- --watch=false --browsers=ChromeHeadless
+	npm --prefix frontend test -- --watch=false --browsers=ChromeHeadlessNoSandbox
 
 tf-validate:
 	terraform -chdir=infra fmt -check -recursive
