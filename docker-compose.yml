@@ -1,0 +1,45 @@
+# Local development environment for Bedrock Document Vault
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bedrock-vault-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-document_vault}
+      POSTGRES_USER: ${POSTGRES_USER:-vault_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vault_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Mount schema initialization script so the documents table (with ai_summary) exists on first boot
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vault_user} -d ${POSTGRES_DB:-document_vault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  localstack:
+    image: localstack/localstack:4.0
+    container_name: bedrock-vault-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      # Enable only the AWS services required by S3 event triggers, Java Lambda, and Bedrock emulation
+      SERVICES: s3,lambda,iam,bedrock,logs
+      DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      LAMBDA_EXECUTOR: local
+      DEBUG: ${LOCALSTACK_DEBUG:-0}
+    volumes:
+      # Required by LocalStack to execute Lambda containers when running outside local executor mode
+      - /var/run/docker.sock:/var/run/docker.sock
+      - localstack_data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  localstack_data:
